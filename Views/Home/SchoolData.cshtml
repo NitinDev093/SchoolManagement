@@ -1,0 +1,217 @@
+﻿
+@{
+    ViewBag.Title = "SchoolData";
+}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+
+
+<h2>SchoolData</h2>
+
+<form>
+    <label>Id</label><input type="number" placeholder="Id" id="schoolid" /><br>
+    <label>SchoolName</label><input type="text" placeholder="SchoolName" id="txtschoolname" /><br>
+    <label>SchoolAddress</label><textarea id="txtschooladdress"></textarea><br>
+    <label>FacuilityName</label><input type="text" placeholder="FacuilityName" id="txtfacuilityname" /><br>
+    <label>FacuilityAddress</label><textarea id="txtfacuilityaddress"></textarea><br>
+    <button type="button" onclick="resetschooldata()">Reset</button>
+    <button type="button" onclick="saveschooldata()">Submit</button>
+</form>
+
+@*<input type="text" placeholder="Serach School By Name" id="txtsearch" />
+<button type="button" onclick="showschooldata()">Search</button>*@
+
+<table id="schooldatalist">
+    <thead>
+        <tr>
+            <th>Sr No</th>
+            <th>Id</th>
+            <th>School Name</th>
+            <th>School Address</th>
+            <th>Facuility Name</th>
+            <th>Facuility Address</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    </tbody>
+</table>
+
+
+
+<script src="https://code.jquery.com/jquery-1.9.1.min.js"></script>
+<script type="text/javascript">
+
+    $(document).ready(function () {
+        showschooldata();
+    });
+
+    function saveschooldata() {
+        var schoolname = $("#txtschoolname").val();
+        var schooladdress = $("#txtschooladdress").val();
+        var facuilityname = $("#txtfacuilityname").val();
+        var facuilityaddress = $("#txtfacuilityaddress").val();
+        var schoolid = $("#schoolid").val();
+        const schooldata = {
+            SchoolName: schoolname,
+            SchoolAddress: schooladdress,
+            FacualityName: facuilityname,
+            FacualityAddress: facuilityaddress,
+            Id:schoolid,
+        }
+
+        $.ajax({
+            type: "POST",
+            url: '/Home/SaveDataInToJsonFile',
+            data: JSON.stringify(schooldata),
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                if (response.success) {
+                    alert(response.message);
+                    showschooldata();
+                    resetschooldata();
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function () {
+                alert("Internal server error");
+            }
+        });
+    }
+
+    function resetschooldata() {
+        $("#txtschoolname").val('');
+        $("#txtschooladdress").val('');
+        $("#txtfacuilityname").val('');
+        $("#txtfacuilityaddress").val('');
+    }
+
+    //show schooldata..
+    // Function to load data into DataTable
+    function showschooldata() {
+        var searchschool = $("#txtsearch").val();
+
+        $.ajax({
+            type: "GET",
+            url: '/Home/GetSchoolDataFromJson',
+            data: { searchschollname: searchschool },
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                if (response.success) {
+
+                    // Agar DataTable pehle se initialized hai to pehle destroy karo
+                    if ($.fn.DataTable.isDataTable("#schooldatalist")) {
+                        $('#schooldatalist').DataTable().clear().destroy();
+                    }
+
+                    // Ab DataTable initialize karo
+                    $('#schooldatalist').DataTable({
+                        data: response.data, // Direct JSON bind
+                        columns: [
+                            { data: "Sr_No" },
+                            { data: "Id" },
+                            { data: "SchoolName" },
+                            { data: "SchoolAddress" },
+                            { data: "FacualityName" },
+                            { data: "FacualityAddress" },
+                            {
+                                data: "Id",
+                                render: function (data, type, row) {
+                                    return `
+                                    <div>
+                                    <button class="edit-btn" onclick="onEdit('${data}')">Edit</button>
+                                    <button class="delete-btn" onclick="deletestudentdata('${data}')">Delete</button>
+                                    </div>
+                                `;
+                                }
+                            }
+                        ]
+                    });
+
+                } else {
+                    alert("Failed to load schooldata.");
+                }
+            },
+            error: function () {
+                alert("Internal server error");
+            }
+        });
+    }
+
+
+    //function showschooldata() {
+    //    var searchschool = $("#txtsearch").val();
+    //    $.ajax({
+    //        type: "GET",
+    //        url: '/Home/ShowSchoolData',
+    //        data: { searchschollname: searchschool },
+    //        contentType: "application/json; charset=utf-8",
+    //        success: function (response) {
+    //            if (response.success) {
+
+    //                let rows = "";
+    //                response.data.forEach(sdm => {
+    //                    rows += `<tr>
+    //                             <td>${sdm.Sr_No}</td>
+    //                             <td>${sdm.SchoolName}</td>
+    //                             <td>${sdm.SchoolAddress}</td>
+    //                             <td>${sdm.FacualityName}</td>
+    //                             <td>${sdm.FacualityAddress}</td>
+
+    //                             <td>
+    //                                 <button  class="edit-btn">Edit</button>
+
+    //                                 <button class="delete-btn" onclick="deletestudentdata('${sdm.Id}')">Delete</button>
+    //                             </td>
+    //                         </tr>`;
+    //                });
+    //                $("#schooldatalist tbody").html(rows);
+    //            } else {
+    //                alert("Failed to load schooldata.");
+    //            }
+    //        },
+    //        error: function () {
+    //            alert("Internal server error");
+    //        }
+    //    });
+    //}
+
+
+    function deletestudentdata(Id) {
+        $.ajax({
+
+            type: "GET",
+            url: '/Home/DeleteSchoolDataFromJson',
+            data: { Id: Id },
+            contentType: "application/json; charset=utf-8",
+            success: function (response) {
+                if (response.success)
+                    alert(response.message);
+                showschooldata();
+            },
+            error: function () {
+                alert("Internal server error");
+            }
+
+        });
+
+
+    }
+
+
+    function onEdit(Id) {
+        window.location.href = `/Home/UpdateJsonfilesById?id=${Id}`;
+       // window.location.href = `/Home/UpdateSudentDetails?id=${Id}&Name="Nitin"`;//we can send multiple vale like this
+    }
+
+
+</script>
+
+
+
+
+
+
+
+

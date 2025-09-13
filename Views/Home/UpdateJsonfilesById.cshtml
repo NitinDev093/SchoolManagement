@@ -1,0 +1,56 @@
+﻿
+@{
+    ViewBag.Title = "UpdateJsonfilesById";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<form>
+    <label>SchoolName</label><input type="text" placeholder="SchoolName" id="txtschoolname" /><br>
+    <label>SchoolAddress</label><textarea id="txtschooladdress"></textarea><br>
+    <label>FacuilityName</label><input type="text" placeholder="FacuilityName" id="txtfacuilityname" /><br>
+    <label>FacuilityAddress</label><textarea id="txtfacuilityaddress"></textarea><br>
+    <button type="button" onclick="resetschooldata()">Reset</button>
+    <button type="button">Update</button>
+</form>
+
+<script src="https://code.jquery.com/jquery-1.9.1.min.js"></script>
+<script type="text/javascript">
+
+ $(document).ready(function () {
+     GetStudentDetailsByJsonId();
+ });
+
+
+function GetStudentDetailsByJsonId(){
+     $.ajax({
+         type: "GET",
+         url: '/Home/GetJSonfilesToUpdateById',
+         data: { Id: @ViewBag.Id },
+         contentType: "application/json; charset=utf-8",
+         success: function (response) {
+             const data = response.data;
+
+             $("#txtschoolname").val(data.SchoolName);
+             $("#txtschooladdress").val(data.SchoolAddress);
+             $("#txtfacuilityname").val(data.FacualityName);
+             $("#txtfacuilityaddress").val(data.FacualityAddress);
+         },
+         error: function () {
+             alert("Internal server error");
+         }
+
+     });
+ }
+
+
+ function resetschooldata() {
+     $("#txtschoolname").val('');
+     $("#txtschooladdress").val('');
+     $("#txtfacuilityname").val('');
+     $("#txtfacuilityaddress").val('');
+ }
+
+
+</script>

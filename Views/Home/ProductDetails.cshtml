@@ -1,0 +1,13 @@
+﻿
+@{
+    ViewBag.Title = "ProductDetails";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@model List<SchoolManagement.Models.ProductModel> 
+<h2>ProductDetails</h2>
+
+@foreach (var item in Model)
+            {
+             Html.RenderPartial("_Product",item);
+            }

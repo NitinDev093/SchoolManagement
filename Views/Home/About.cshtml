@@ -1,0 +1,76 @@
+﻿@{
+    ViewBag.Title = "About";
+}
+@* We use this for single object *@
+@*@model SchoolManagement.Models.SchoolData_modal*@
+
+@* We use this for list od object or list object *@
+@model List<SchoolManagement.Models.SchoolData_modal>
+
+<h3>@ViewBag.Message</h3>
+
+@* Strongly typed view single object *@
+@*<ul>
+        <li>@Model.Sr_No</li>
+        <li>@Model.Id</li>
+        <li>@Model.SchoolName</li>
+        <li>@Model.SchoolAddress</li>
+        <li>@Model.FacualityName</li>
+        <li>@Model.FacualityAddress</li>
+    </ul>*@
+
+@* Strongly typed view multiple object *@
+
+
+@*<ul>
+        @foreach (var item in Model)
+        {
+            <li>@item.Sr_No</li>
+            <li>@item.Id</li>
+            <li>@item.SchoolName</li>
+            <li>@item.SchoolAddress</li>
+            <li>@item.FacualityName</li>
+            <li>@item.FacualityAddress</li>
+         }
+    </ul>*@
+
+<table>
+    <thead>
+        <tr>
+            <th>Sr.No</th>
+            <th>SchoolName</th>
+            <th>SchoolAddress</th>
+            <th>FacuilityAddress</th>
+            <th>FacuilityName</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Sr_No</td>
+                <td>@item.SchoolName</td>
+                <td>@item.SchoolAddress</td>
+                <td>@item.FacualityName</td>
+                <td>@item.FacualityAddress</td>
+                <td>
+                    <button type="button" onclick="editdata(@item.Id)">Edit</button>
+                    <button type="button" onclick="deletedata(@item.Id)">Delete</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
+<script src="https://code.jquery.com/jquery-1.9.1.min.js"></script>
+<script type="text/javascript">
+        function editdata(Id){
+            alert(Id);
+        }
+        function deletedata(Id){
+            alert(Id);
+        }
+</script>
+
